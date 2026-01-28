@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-8">
+    <h2 class="text-3xl font-bold text-gray-900 mb-2">Welcome to Negros Marketplace!</h2>
+    <p class="text-gray-600">Your dashboard is ready. Start by adding products and categories.</p>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Getting Started</h3>
+    <p class="text-gray-600 mb-6">The marketplace is being set up. Follow the implementation guide to add:</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+        <div class="p-4 bg-green-50 rounded-lg">
+            <div class="text-3xl mb-2">📦</div>
+            <p class="font-medium">Products</p>
+        </div>
+        <div class="p-4 bg-blue-50 rounded-lg">
+            <div class="text-3xl mb-2">💬</div>
+            <p class="font-medium">Messaging</p>
+        </div>
+        <div class="p-4 bg-purple-50 rounded-lg">
+            <div class="text-3xl mb-2">⭐</div>
+            <p class="font-medium">Favorites</p>
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <p class="text-sm text-gray-500">Logged in as: <strong>{{ user.username }}</strong></p>
+        <p class="text-sm text-gray-500">Role: <strong>{{ user.profile.get_role_display }}</strong></p>
+    </div>
+</div>
+{% endblock %}

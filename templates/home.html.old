@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Negros Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">Welcome to Negros Marketplace</h1>
+                <p class="lead mb-4">Buy and sell locally with trusted community members</p>
+                <div class="d-grid gap-2 d-md-flex">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'products:create_product' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-plus-circle"></i> List an Item
+                        </a>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-search"></i> Browse Products
+                        </a>
+                    {% else %}
+                        <a href="{% url 'account_login' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                        <a href="{% url 'account_signup' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <i class="fas fa-store fa-10x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose Negros Marketplace?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <div class="card-body">
+                        <div class="feature-icon bg-primary bg-gradient text-white rounded-circle mx-auto mb-3" 
+                             style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Safe & Secure</h5>
+                        <p class="card-text text-muted">
+                            Verified users and secure transactions for peace of mind
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <div class="card-body">
+                        <div class="feature-icon bg-success bg-gradient text-white rounded-circle mx-auto mb-3" 
+                             style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-map-marker-alt fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Local Community</h5>
+                        <p class="card-text text-muted">
+                            Connect with buyers and sellers in Negros
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 text-center p-4">
+                    <div class="card-body">
+                        <div class="feature-icon bg-info bg-gradient text-white rounded-circle mx-auto mb-3" 
+                             style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-comments fa-2x"></i>
+                        </div>
+                        <h5 class="card-title">Direct Messaging</h5>
+                        <p class="card-text text-muted">
+                            Chat directly with sellers and buyers instantly
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Browse by Category</h2>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=electronics" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-laptop fa-3x text-primary mb-2"></i>
+                            <p class="mb-0 fw-bold">Electronics</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=clothing" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-tshirt fa-3x text-danger mb-2"></i>
+                            <p class="mb-0 fw-bold">Clothing</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=home" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-home fa-3x text-success mb-2"></i>
+                            <p class="mb-0 fw-bold">Home</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=sports" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-football-ball fa-3x text-warning mb-2"></i>
+                            <p class="mb-0 fw-bold">Sports</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=books" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-book fa-3x text-info mb-2"></i>
+                            <p class="mb-0 fw-bold">Books</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'products:product_list' %}?category=other" class="text-decoration-none">
+                    <div class="card text-center border-0 shadow-sm hover-shadow">
+                        <div class="card-body py-4">
+                            <i class="fas fa-ellipsis-h fa-3x text-secondary mb-2"></i>
+                            <p class="mb-0 fw-bold">Other</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'products:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-th"></i> View All Products
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="mb-3">Ready to Get Started?</h2>
+        <p class="lead mb-4">Join thousands of users buying and selling on Negros Marketplace</p>
+        <a href="{% url 'account_signup' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-user-plus"></i> Create Free Account
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<style>
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+</style>
+{% endblock %}

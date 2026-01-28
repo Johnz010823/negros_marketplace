@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.get_full_name|default:profile_user.username }} - Negros Marketplace{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
+    
+    <!-- Profile Header -->
+    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+        <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+            <img src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                 alt="{{ profile_user.username }}"
+                 style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #3b82f6;">
+            
+            <div style="flex: 1;">
+                <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">
+                    {{ profile_user.get_full_name|default:profile_user.username }}
+                </h1>
+                <div style="color: #6b7280; margin-bottom: 1rem;">@{{ profile_user.username }}</div>
+                
+                {% if profile.bio %}
+                <p style="color: #374151; margin-bottom: 1rem;">{{ profile.bio }}</p>
+                {% endif %}
+                
+                <div style="display: flex; gap: 2rem; font-size: 0.875rem; color: #6b7280;">
+                    {% if profile.location %}
+                    <div>📍 {{ profile.location }}</div>
+                    {% endif %}
+                    <div>📦 {{ user_products.count }} Products</div>
+                    <div>🛍️ {{ profile.role|title }}</div>
+                </div>
+            </div>
+            
+            {% if is_own_profile %}
+            <a href="{% url 'accounts:profile_edit' %}" 
+               style="padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none; font-weight: 600; white-space: nowrap;">
+                Edit Profile
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- User's Products -->
+    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">
+            {% if is_own_profile %}My Products{% else %}Products by {{ profile_user.username }}{% endif %}
+        </h2>
+        
+        {% if user_products %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+            {% for product in user_products %}
+            <a href="{% url 'products:product_detail' product.slug %}" style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-decoration: none; color: inherit; transition: transform 0.3s;">
+                <div style="position: relative; aspect-ratio: 1; background: #f3f4f6;">
+                    {% if product.main_image %}
+                    <img src="{{ product.main_image.url }}" alt="{{ product.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">📦</div>
+                    {% endif %}
+                    
+                    {% if product.is_available %}
+                    <span style="position: absolute; top: 0.75rem; right: 0.75rem; background: #10b981; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.875rem; font-weight: 700;">
+                        🛒 Buy Now
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div style="padding: 1.25rem;">
+                    <div style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ product.title }}
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 800; color: #3b82f6; margin-bottom: 0.5rem;">
+                        ₱{{ product.price|floatformat:2 }}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem; color: #6b7280;">
+                        <span>📍 {{ product.location|default:"Negros" }}</span>
+                        <span>👁️ {{ product.views_count }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #6b7280; padding: 3rem;">
+            {% if is_own_profile %}
+                You haven't listed any products yet. <a href="{% url 'products:product_create' %}" style="color: #3b82f6;">Add your first product!</a>
+            {% else %}
+                This user hasn't listed any products yet.
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+    
+</div>
+{% endblock %}

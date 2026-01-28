@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Negros Marketplace{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
+    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem;">Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">My Products</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #3b82f6;">{{ user_products.count }}</div>
+        </div>
+        
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">Favorites</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #10b981;">{{ favorites.count }}</div>
+        </div>
+        
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div style="font-size: 0.875rem; color: #6b7280; margin-bottom: 0.5rem;">Unread Messages</div>
+            <div style="font-size: 2rem; font-weight: 700; color: #ef4444;">{{ unread_messages }}</div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">Quick Actions</h2>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'products:product_create' %}" style="padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                + Add New Product
+            </a>
+            <a href="{% url 'messaging:inbox' %}" style="padding: 0.75rem 1.5rem; background: white; color: #3b82f6; border: 2px solid #3b82f6; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                💬 View Messages
+            </a>
+            <a href="{% url 'products:my_favorites' %}" style="padding: 0.75rem 1.5rem; background: white; color: #ef4444; border: 2px solid #ef4444; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                ❤️ My Favorites
+            </a>
+        </div>
+    </div>
+    
+    <!-- My Products -->
+    <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700;">My Products</h2>
+            <a href="{% url 'products:my_products' %}" style="color: #3b82f6; text-decoration: none; font-weight: 600;">View All →</a>
+        </div>
+        
+        {% if user_products %}
+        <div style="display: grid; gap: 1rem;">
+            {% for product in user_products %}
+            <div style="display: flex; gap: 1rem; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px;">
+                <img src="{% if product.main_image %}{{ product.main_image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                     alt="{{ product.title }}"
+                     style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                <div style="flex: 1;">
+                    <h3 style="font-weight: 600; margin-bottom: 0.25rem;">{{ product.title }}</h3>
+                    <div style="color: #3b82f6; font-weight: 700;">₱{{ product.price|floatformat:2 }}</div>
+                    <div style="font-size: 0.875rem; color: #6b7280;">Status: {{ product.get_status_display }}</div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="{% url 'products:product_edit' product.pk %}" style="padding: 0.5rem 1rem; background: #3b82f6; color: white; border-radius: 6px; text-decoration: none; font-size: 0.875rem;">Edit</a>
+                    <a href="{% url 'products:product_detail' product.slug %}" style="padding: 0.5rem 1rem; background: #f3f4f6; color: #374151; border-radius: 6px; text-decoration: none; font-size: 0.875rem;">View</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #6b7280; padding: 2rem;">You haven't listed any products yet. <a href="{% url 'products:product_create' %}" style="color: #3b82f6;">Add your first product!</a></p>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Conversations -->
+    <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Recent Messages</h2>
+            <a href="{% url 'messaging:inbox' %}" style="color: #3b82f6; text-decoration: none; font-weight: 600;">View All →</a>
+        </div>
+        
+        {% if recent_conversations %}
+        <div style="display: grid; gap: 1rem;">
+            {% for conversation in recent_conversations %}
+            <a href="{% url 'messaging:conversation_detail' conversation.pk %}" style="display: flex; gap: 1rem; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: inherit; transition: background 0.3s;">
+                <img src="{% if conversation.product.main_image %}{{ conversation.product.main_image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                     alt="{{ conversation.product.title }}"
+                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">{{ conversation.product.title }}</div>
+                    <div style="font-size: 0.875rem; color: #6b7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ conversation.last_message_preview|default:"No messages yet" }}
+                    </div>
+                </div>
+                <div style="font-size: 0.75rem; color: #6b7280; white-space: nowrap;">
+                    {{ conversation.last_message_at|timesince }} ago
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #6b7280; padding: 2rem;">No messages yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

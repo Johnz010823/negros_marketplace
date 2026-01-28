@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Conversation - Negros Marketplace{% endblock %}
+
+{% block extra_css %}
+<style>
+.conversation-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.conversation-header {
+    background: white;
+    border-radius: 12px 12px 0 0;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.product-thumbnail {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.header-info {
+    flex: 1;
+}
+
+.product-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.product-price {
+    color: #3b82f6;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.conversation-with {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b7280;
+}
+
+.other-user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.messages-container {
+    background: white;
+    padding: 2rem 1.5rem;
+    min-height: 400px;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.message {
+    display: flex;
+    margin-bottom: 1.5rem;
+    gap: 0.75rem;
+}
+
+.message.sent {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.message-content {
+    max-width: 70%;
+}
+
+.message.sent .message-content {
+    align-items: flex-end;
+}
+
+.message-bubble {
+    background: #f3f4f6;
+    padding: 1rem;
+    border-radius: 12px;
+    word-wrap: break-word;
+}
+
+.message.sent .message-bubble {
+    background: #3b82f6;
+    color: white;
+}
+
+.message-meta {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+    padding: 0 0.5rem;
+}
+
+.message.sent .message-meta {
+    text-align: right;
+}
+
+.message-attachment {
+    max-width: 100%;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+}
+
+.message-form-container {
+    background: white;
+    border-radius: 0 0 12px 12px;
+    padding: 1.5rem;
+    box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.message-form {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.message-input {
+    flex: 1;
+    padding: 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    resize: none;
+    font-family: inherit;
+}
+
+.message-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+.send-button {
+    padding: 1rem 2rem;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.send-button:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+}
+
+.send-button:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: #2563eb;
+}
+
+.empty-messages {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #6b7280;
+}
+
+.empty-messages-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="conversation-container">
+    <a href="{% url 'messaging:inbox' %}" class="back-link">← Back to Messages</a>
+    
+    <div class="conversation-header">
+        <div class="header-content">
+            <img src="{% if product.main_image %}{{ product.main_image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                 alt="{{ product.title }}" 
+                 class="product-thumbnail">
+            
+            <div class="header-info">
+                <div class="product-title">{{ product.title }}</div>
+                <div class="product-price">₱{{ product.price|floatformat:2 }}</div>
+                <div class="conversation-with">
+                    {% if other_user.profile.profile_picture %}
+                    <img src="{{ other_user.profile.profile_picture.url }}" alt="{{ other_user.username }}" class="other-user-avatar">
+                    {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="{{ other_user.username }}" class="other-user-avatar">
+                    {% endif %}
+                    <span>Conversation with <strong>{{ other_user.get_full_name|default:other_user.username }}</strong></span>
+                </div>
+            </div>
+            
+            <a href="{% url 'products:product_detail' product.slug %}" 
+               style="padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                View Product
+            </a>
+        </div>
+    </div>
+    
+    <div class="messages-container" id="messagesContainer">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                {% if message.sender.profile.profile_picture %}
+                <img src="{{ message.sender.profile.profile_picture.url }}" alt="{{ message.sender.username }}" class="message-avatar">
+                {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="{{ message.sender.username }}" class="message-avatar">
+                {% endif %}
+                
+                <div class="message-content">
+                    <div class="message-bubble">
+                        {{ message.content|linebreaks }}
+                        {% if message.attachment %}
+                        <img src="{{ message.attachment.url }}" alt="Attachment" class="message-attachment">
+                        {% endif %}
+                    </div>
+                    <div class="message-meta">
+                        {{ message.created_at|date:"M d, Y g:i A" }}
+                        {% if message.sender == request.user and message.is_read %}
+                        · Read
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-messages">
+            <div class="empty-messages-icon">💬</div>
+            <p>No messages yet. Start the conversation!</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="message-form-container">
+        <form method="post" enctype="multipart/form-data" class="message-form" id="messageForm">
+            {% csrf_token %}
+            <textarea name="content" 
+                      class="message-input" 
+                      rows="3" 
+                      placeholder="Type your message..."
+                      required></textarea>
+            <button type="submit" class="send-button">Send</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto-scroll to bottom of messages
+const container = document.getElementById('messagesContainer');
+container.scrollTop = container.scrollHeight;
+
+// Keep scroll at bottom when new messages are added
+const form = document.getElementById('messageForm');
+form.addEventListener('submit', function() {
+    setTimeout(() => {
+        container.scrollTop = container.scrollHeight;
+    }, 100);
+});
+</script>
+{% endblock %}

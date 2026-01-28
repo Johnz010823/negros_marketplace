@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - Negros Marketplace{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 2rem;">Edit Profile</h1>
+    
+    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Profile Picture -->
+            <div style="margin-bottom: 2rem; text-align: center;">
+                <img src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                     alt="Profile Picture"
+                     style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem;">
+                
+                <div>
+                    <label style="display: inline-block; padding: 0.75rem 1.5rem; background: #3b82f6; color: white; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        Change Photo
+                        <input type="file" name="profile_picture" accept="image/*" style="display: none;">
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Personal Information -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem;">
+                    Personal Information
+                </h2>
+                
+                <div style="display: grid; gap: 1rem;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">First Name</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Last Name</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Email</label>
+                        <input type="email" name="email" value="{{ user.email }}" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Username</label>
+                        <input type="text" value="{{ user.username }}" disabled
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem; background: #f9fafb; color: #6b7280;">
+                        <small style="color: #6b7280; font-size: 0.875rem;">Username cannot be changed</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Details -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem;">
+                    Profile Details
+                </h2>
+                
+                <div style="display: grid; gap: 1rem;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Role</label>
+                        <select name="role" style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                            <option value="buyer" {% if profile.role == 'buyer' %}selected{% endif %}>Buyer</option>
+                            <option value="seller" {% if profile.role == 'seller' %}selected{% endif %}>Seller</option>
+                            <option value="both" {% if profile.role == 'both' %}selected{% endif %}>Both</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Bio</label>
+                        <textarea name="bio" rows="4" 
+                                  style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem; resize: vertical;">{{ profile.bio }}</textarea>
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Phone Number</label>
+                        <input type="tel" name="phone_number" value="{{ profile.phone_number }}" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #374151;">Location</label>
+                        <input type="text" name="location" value="{{ profile.location }}" 
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem;"
+                               placeholder="e.g., Bacolod City, Negros Occidental">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{% url 'accounts:profile_view' user.username %}" 
+                   style="padding: 0.75rem 1.5rem; background: white; color: #6b7280; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        style="padding: 0.75rem 2rem; background: #3b82f6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<input type="hidden" name="next" value="{{ next }}">
+
+<div class="form-container">
+    <h2>Login</h2>
+
+    {% if error %}
+        <p style="color:red">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="Username or Email" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="divider"><span>or</span></div>
+
+    <div class="social-login">
+        <a href="{% provider_login_url 'google' %}">Login with Google</a>
+    </div>
+
+    <p>Don't have an account? <a href="{% url 'account_signup' %}">Sign up here</a></p>
+</div>
+{% endblock %}
