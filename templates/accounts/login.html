@@ -4,8 +4,6 @@
 {% block title %}Login{% endblock %}
 
 {% block content %}
-<input type="hidden" name="next" value="{{ next }}">
-
 <div class="form-container">
     <h2>Login</h2>
 
@@ -15,17 +13,39 @@
 
     <form method="POST">
         {% csrf_token %}
-        <input type="text" name="username" placeholder="Username or Email" required>
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <input type="text" name="login" placeholder="Username or Email" required>
         <input type="password" name="password" placeholder="Password" required>
         <button type="submit">Login</button>
     </form>
 
     <div class="divider"><span>or</span></div>
 
-    <div class="social-login">
-        <a href="{% provider_login_url 'google' %}">Login with Google</a>
+    <!-- 3RD PARTY LOGIN -->
+    <p style="text-align:center; font-weight:600;">Sign in with</p>
+
+    <div class="social-login" style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+        {% get_providers as socialaccount_providers %}
+        {% for provider in socialaccount_providers %}
+            <a href="{% provider_login_url provider.id %}"
+               style="
+                    padding: 0.6rem 1.2rem;
+                    border-radius: 6px;
+                    border: 1px solid #e5e7eb;
+                    text-decoration: none;
+                    font-weight: 600;
+                    color: #111827;
+                    background: white;
+               ">
+                Continue with {{ provider.name }}
+            </a>
+        {% endfor %}
     </div>
 
-    <p>Don't have an account? <a href="{% url 'account_signup' %}">Sign up here</a></p>
+    <p style="margin-top:1.5rem;">
+        Don't have an account?
+        <a href="{% url 'account_signup' %}">Sign up here</a>
+    </p>
 </div>
 {% endblock %}

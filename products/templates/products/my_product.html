@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}My Products{% endblock %}
+
+{% block content %}
+<h2>My Products</h2>
+
+{% if products %}
+    <ul>
+        {% for product in products %}
+            <li>{{ product.name }} - {{ product.price }}</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>You have no products yet.</p>
+{% endif %}
+{% endblock %}
